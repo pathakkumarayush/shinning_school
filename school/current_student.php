@@ -213,7 +213,7 @@ $maxrowm=mysqli_fetch_array($maxidm);
 			  
               <tbody>
 	<?php
-    $sql=mysqli_query($con,"select * from student where student_school='".$_SESSION['uid']."' and  student_session='".$_SESSION['session']."' order by student_name Asc");
+    $sql=mysqli_query($con,"select * from student where student_school='".$_SESSION['uid']."' and  student_session='".$_SESSION['session']."' and school_type='Higher' order by student_name Asc");
 	
 	$i=1;
 	while($row=mysqli_fetch_array( $sql))

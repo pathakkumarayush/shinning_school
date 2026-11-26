@@ -423,6 +423,10 @@ else
 <a href='<?php echo $var."sms_home"; ?>'><img src="images/MD.png" /></a>
 </div>
 
+<div class="main_one">
+<a href='<?php echo $var."school_doc"; ?>'><img src="schdoc.png" /></a>
+</div>
+
 </div>
 
 <?php 

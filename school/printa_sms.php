@@ -21,7 +21,7 @@ require_once("../db.php");
       <div style="width:95%; height:300px; float:left; margin-top:30px; margin-left:10px; border:1px #000 solid; border-radius:10px;">
 	  <div style="width:100%; height:90px; border-bottom:2px #000 solid;">
       <center><span style="font-size:32px;"><u>Shining Middle School, Raisen</u> </span></center>
-	  <center><span style="font-size:22px;">First Terminal Examination 2026-27</span></center>
+	  <center><span style="font-size:22px;">HALF YEARLY EXAM 2026-27</span></center>
 	  <center><span style="font-size:22px;">Admit Card</span></center>
 	  </div>
 	 

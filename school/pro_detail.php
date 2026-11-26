@@ -66,11 +66,21 @@ $maxrowm=mysqli_fetch_array($maxidm);
 			  $search=mysqli_query($con,"select * from student where student_id='".$_POST['studentid']."' and student_school='".$_SESSION['uid']."' order by student_name Asc");
 		      $num=mysqli_num_rows($search);	   
 			  }
+			 
 			  if(isset($_POST['search3']))
 			  {
 			  $search=mysqli_query($con,"select * from student where student_name Like '".$_POST['studentname']."%' and student_session='".$_SESSION['session']."' and status='0' order by student_name Asc");
 		      $num=mysqli_num_rows($search);	   
 			  }
+			  
+			  
+			  if(isset($_POST['search33']))
+			  {
+			  $search=mysqli_query($con,"select * from student where student_session='".$_POST['ses']."' and school_type='Higher' and status='0' order by student_class,student_name Asc");
+		      $num=mysqli_num_rows($search);	   
+			  }
+			  
+			  
 			 
 			  if(isset($_POST['search4']))
 			  {
@@ -233,6 +243,8 @@ box-shadow: 0 0 10px rgba(0,0,0, .65);}
 		<a style=" border-radius:5px; padding:5 5 5 5 ;color:#FFFFFF;font-size:16px" href="<?php echo $var."pro_detail"."&&divid=5"; ?>">Search Student By Class</a>
 		&nbsp;||&nbsp;
 		<a style=" border-radius:5px; padding:5 5 5 5 ;color:#FFFFFF;font-size:16px" href="<?php echo $var."pro_detail"."&&divid=2"; ?>">Search Student By Name</a>
+		&nbsp;||&nbsp;
+		<a style=" border-radius:5px; padding:5 5 5 5 ;color:#FFFFFF;font-size:16px" href="<?php echo $var."pro_detail"."&&divid=6"; ?>">Search By Session</a>
 		</div>				
      
 	  <?php
@@ -260,6 +272,31 @@ box-shadow: 0 0 10px rgba(0,0,0, .65);}
 	 
 	 
 	 
+	  
+	  <?php
+		//student by scholar Id
+	    if((!empty($_GET['divid'])) && ($_GET['divid']==6))
+		{
+	    ?>
+        <div style="border: solid #000 0px; width:500; margin-left:30px; border-radius:5px; margin-top:7px;">
+        <table style="margin:30px 0px 0px 0px; font-size:14px; width:390px">
+         <tr>
+         <td>Session Wise<span class="textfieldRequiredMsg"></span></td>
+        
+          <td><input type="text" name="ses" value="<?php echo $_SESSION['session'];?>"></td>
+			
+           <td><input type="submit" name="search33" value="Submit" style="width:80px"></td>   
+		  </tr>
+        </table>
+		
+		
+		<br>
+        </div>
+       <?php
+		 }
+		?>
+	 
+	 
 	 
          <?php
 		 //student by scholar Id
@@ -285,7 +322,25 @@ box-shadow: 0 0 10px rgba(0,0,0, .65);}
 		 ?>
          </select>
          </td>
-		 <td><input type="text" name="exam"></td>
+		 <td>
+	<?php
+	 $exam="";
+	$res_exam=mysqli_query($con,"select * from examination where school='".$_SESSION["uid"]."' and examination_session='".$_SESSION['session']."'")or die(mysqli_error());
+	
+	  ?>
+    <select name="exam" id="exam"  style="width:200px;" class="select">
+   <!-- <option>Select Exam</option>-->
+    <?php
+     while($row_exam=mysqli_fetch_array($res_exam))
+	{
+	?>	
+	<option value="<?php echo $row_exam['examination_name']; ?>"><?php echo $row_exam["examination_name"]; ?></option>
+	<?php
+    }
+	?>
+	
+   </select>
+		 </td>
 		 <!-- <td><div id="txtHint1"></div></td>-->
          <td><input type="submit" name="search4" value="Submit" style="width:80px"></td>   
 		 </tr>
@@ -320,7 +375,28 @@ box-shadow: 0 0 10px rgba(0,0,0, .65);}
 		 ?>
          </select>
          </td>
-		 <td><input type="text" name="exam"></td>
+		 
+		 <td>
+		<?php
+	 $exam="";
+	$res_exam=mysqli_query($con,"select * from examination where school='".$_SESSION["uid"]."' and examination_session='".$_SESSION['session']."'")or die(mysqli_error());
+	
+	  ?>
+    <select name="exam" id="exam"  style="width:200px;" class="select">
+   <!-- <option>Select Exam</option>-->
+    <?php
+     while($row_exam=mysqli_fetch_array($res_exam))
+	{
+	?>	
+	<option value="<?php echo $row_exam['examination_name']; ?>"><?php echo $row_exam["examination_name"]; ?></option>
+	<?php
+    }
+	?>
+	
+   </select>
+		 
+		 </td>
+		 
 		 <!-- <td><div id="txtHint1"></div></td>-->
          <td><input type="submit" name="search5" value="Submit" style="width:80px"></td>   
 		 </tr>

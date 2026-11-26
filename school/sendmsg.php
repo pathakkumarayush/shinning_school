@@ -66,7 +66,7 @@ if(isset($_REQUEST["txtclass"]))
 	
 <img src="images/Examination/exa.png"  style="float:left; width:400px; height:70px; margin-top:100px;"/>
 	 <button type="button" id="print_btn" style="margin-left:50px;">Print</button>
-     <button type="button" id="btn_save_all_marks_top" onclick="save_all_marks_bulk();" style="background:#006633; color:#fff; padding:6px 18px; border-radius:4px; font-weight:bold; cursor:pointer; margin-left:15px;">💾 Save All Marks</button>
+    <?php /*?> <button type="button" id="btn_save_all_marks_top" onclick="save_all_marks_bulk();" style="background:#006633; color:#fff; padding:6px 18px; border-radius:4px; font-weight:bold; cursor:pointer; margin-left:15px;">💾 Save All Marks</button><?php */?>
      <span id="bulk_marks_status" style="margin-left:15px; font-weight:bold; color:#006633;"></span>
 	
 	 <div style=" margin-top:170px;width:98.5%;background-color:#FFFFFF; margin-left:10px;box-shadow: 0 0 10px rgba(0,0,0, .65);">
@@ -232,9 +232,9 @@ value='".$row_marks['obtainmarks']."' /></td>";
 ?>
 
 </table>
-<div style="margin-top:15px; text-align:right; padding:10px;">
+<?php /*?><div style="margin-top:15px; text-align:right; padding:10px;">
     <button type="button" id="btn_save_all_marks_bottom" onclick="save_all_marks_bulk();" style="background:#006633; color:#fff; padding:8px 25px; border-radius:4px; font-weight:bold; font-size:15px; cursor:pointer;">💾 Save All Marks</button>
-</div>
+</div><?php */?>
 </form>
 </div>
 </div>
