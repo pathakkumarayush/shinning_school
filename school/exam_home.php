@@ -44,6 +44,18 @@ else
 <div class="shell_one"><a href="./?pageid=ATT"><img src="images/AR.png" /></a> </div>
 <div class="shell_one"><a href="./?pageid=copy_collection"><img src="images/CC.png" /></a> </div>
 <div class="shell_one"><a href="./?pageid=qg_index"><img src="images/EP.png" /></a> </div>
+<div class="shell_one" style="background:#006633;text-align:center;height:170px;">
+	<a href="./?pageid=upload_paper" style="color:#fff;text-decoration:none;display:block;padding-top:50px;">
+		<span style="font-size:20px;font-weight:bold;">UPLOAD PAPER</span><br>
+		<br><small style="color:#d4edda;">Admin Question Paper</small>
+	</a>
+</div>
+<div class="shell_one" style="background:#0284c7;text-align:center;height:170px;">
+	<a href="./?pageid=upload_exam_timetable" style="color:#fff;text-decoration:none;display:block;padding-top:45px;">
+		<span style="font-size:19px;font-weight:bold;">UPLOAD EXAM<br><br>TIMETABLE</span><br>
+		<br><small style="color:#e0f2fe;">Admin Exam Timetable</small>
+	</a>
+</div>
 <!--<div class="shell_one"><a href="./?pageid=discipline"><img src="images/ls.png" /></a> </div>-->
 <!--<div class="shell_one"><a href="./?pageid=discipline_attitute"><img src="images/atti.png" /></a> </div>-->
 

@@ -40,6 +40,12 @@ window.location='report.xls';
 			  ?>
 			  
               <?php
+              $search = null;
+              $num = 0;
+              $selected_classes = [];
+              $selected_classs = [];
+              $selected_exam = trim((string)($_POST['exam'] ?? ''));
+
               $maxid=mysqli_query($con,"select count(student_id) from student where student_school='".$_SESSION["uid"]."' and student_session='".$_SESSION['session']."'and status='0'");
                 $maxrow=mysqli_fetch_array($maxid);
   
@@ -55,64 +61,92 @@ $maxrowm=mysqli_fetch_array($maxidm);
               if(isset($_POST['search1']))
 			  {
 					  
-			  $search=mysqli_query($con,"select * from student where student_scholar='".$_POST['scholarno1']."' and student_school='".$_SESSION['uid']."' and status='0' order by student_name Asc");
+			  $search=mysqli_query($con,"select * from student where student_scholar='".mysqli_real_escape_string($con, (string)($_POST['scholarno1'] ?? ''))."' and student_school='".$_SESSION['uid']."' and status='0' order by student_name Asc");
 				 
-			  $num=mysqli_num_rows($search);
+			  $num=$search ? mysqli_num_rows($search) : 0;
 			  }
 			  ?>
               <?php
 			  if(isset($_POST['search2']))
 			  {
-			  $search=mysqli_query($con,"select * from student where student_id='".$_POST['studentid']."' and student_school='".$_SESSION['uid']."' order by student_name Asc");
-		      $num=mysqli_num_rows($search);	   
+			  $search=mysqli_query($con,"select * from student where student_id='".mysqli_real_escape_string($con, (string)($_POST['studentid'] ?? ''))."' and student_school='".$_SESSION['uid']."' order by student_name Asc");
+		      $num=$search ? mysqli_num_rows($search) : 0;	   
 			  }
 			 
 			  if(isset($_POST['search3']))
 			  {
-			  $search=mysqli_query($con,"select * from student where student_name Like '".$_POST['studentname']."%' and student_session='".$_SESSION['session']."' and status='0' order by student_name Asc");
-		      $num=mysqli_num_rows($search);	   
+			  $search=mysqli_query($con,"select * from student where student_name Like '".mysqli_real_escape_string($con, (string)($_POST['studentname'] ?? ''))."%' and student_session='".$_SESSION['session']."' and status='0' order by student_name Asc");
+		      $num=$search ? mysqli_num_rows($search) : 0;	   
 			  }
 			  
 			  
 			  if(isset($_POST['search33']))
 			  {
-			  $search=mysqli_query($con,"select * from student where student_session='".$_POST['ses']."' and school_type='Higher' and status='0' order by student_class,student_name Asc");
-		      $num=mysqli_num_rows($search);	   
+			  $search=mysqli_query($con,"select * from student where student_session='".mysqli_real_escape_string($con, (string)($_POST['ses'] ?? ''))."' and school_type='Higher' and status='0' order by student_class,student_name Asc");
+		      $num=$search ? mysqli_num_rows($search) : 0;	   
 			  }
 			  
 			  
 			 
 			  if(isset($_POST['search4']))
 			  {
-			  if($_POST['section']=="Select Section")
-			  {
-			  $search=mysqli_query($con,"select * from student where student_class='".$_POST['class']."' and  student_session='".$_SESSION['session']."' and status='0' order by student_name Asc");
-				
-			  $num=mysqli_num_rows($search);	   
-			  }
-			  else
-          	  {
-			  $search=mysqli_query($con,"select * from student where student_class='".$_POST['class']."' and student_section='".$_POST['section']."' and 
-			  student_session='".$_SESSION['session']."' and status='0' order by student_name Asc");
-			  $num=mysqli_num_rows($search);	   
-	          } 
+			      if (!empty($_POST['classes']) && is_array($_POST['classes'])) {
+			          foreach ($_POST['classes'] as $cItem) {
+			              $cTrim = trim((string)$cItem);
+			              if ($cTrim !== '' && $cTrim !== '-1') {
+			                  $selected_classes[] = $cTrim;
+			              }
+			          }
+			      } elseif (!empty($_POST['class']) && $_POST['class'] !== '-1') {
+			          $selected_classes[] = trim((string)$_POST['class']);
+			      }
+
+			      if (!empty($selected_classes)) {
+			          $escaped_classes = array_map(function($c) use ($con) {
+			              return "'" . mysqli_real_escape_string($con, $c) . "'";
+			          }, $selected_classes);
+			          $inClause = implode(',', $escaped_classes);
+			          $sectionPost = (string)($_POST['section'] ?? 'Select Section');
+
+			          if ($sectionPost === "Select Section" || $sectionPost === '') {
+			              $search = mysqli_query($con, "select * from student where student_class IN ($inClause) and student_session='".$_SESSION['session']."' and status='0' order by student_class Asc, student_name Asc");
+			          } else {
+			              $secEsc = mysqli_real_escape_string($con, $sectionPost);
+			              $search = mysqli_query($con, "select * from student where student_class IN ($inClause) and student_section='$secEsc' and student_session='".$_SESSION['session']."' and status='0' order by student_class Asc, student_name Asc");
+			          }
+			          $num = $search ? mysqli_num_rows($search) : 0;
+			      }
 			  }
 			  
 			  
 			 if(isset($_POST['search5']))
 			  {
-			  if($_POST['section']=="Select Section")
-			  {
-			  $search=mysqli_query($con,"select * from student where class='".$_POST['classs']."' and  student_session='".$_SESSION['session']."' and status='0' and school_type='Higher' order by student_name Asc");
-				
-			  $num=mysqli_num_rows($search);	   
-			  }
-			  else
-          	  {
-			  $search=mysqli_query($con,"select * from student where class='".$_POST['classs']."' and student_section='".$_POST['section']."' and 
-			  student_session='".$_SESSION['session']."' and status='0' and school_type='Higher' order by student_name Asc");
-			  $num=mysqli_num_rows($search);	   
-	          } 
+			      if (!empty($_POST['classs_multi']) && is_array($_POST['classs_multi'])) {
+			          foreach ($_POST['classs_multi'] as $cItem) {
+			              $cTrim = trim((string)$cItem);
+			              if ($cTrim !== '' && $cTrim !== '-1') {
+			                  $selected_classs[] = $cTrim;
+			              }
+			          }
+			      } elseif (!empty($_POST['classs']) && $_POST['classs'] !== '-1') {
+			          $selected_classs[] = trim((string)$_POST['classs']);
+			      }
+
+			      if (!empty($selected_classs)) {
+			          $escaped_classs = array_map(function($c) use ($con) {
+			              return "'" . mysqli_real_escape_string($con, $c) . "'";
+			          }, $selected_classs);
+			          $inClause5 = implode(',', $escaped_classs);
+			          $sectionPost = (string)($_POST['section'] ?? 'Select Section');
+
+			          if ($sectionPost === "Select Section" || $sectionPost === '') {
+			              $search = mysqli_query($con, "select * from student where class IN ($inClause5) and student_session='".$_SESSION['session']."' and status='0' and school_type='Higher' order by student_class Asc, student_name Asc");
+			          } else {
+			              $secEsc = mysqli_real_escape_string($con, $sectionPost);
+			              $search = mysqli_query($con, "select * from student where class IN ($inClause5) and student_section='$secEsc' and student_session='".$_SESSION['session']."' and status='0' and school_type='Higher' order by student_class Asc, student_name Asc");
+			          }
+			          $num = $search ? mysqli_num_rows($search) : 0;
+			      }
 			  }
 			  ?>
 			 
@@ -299,30 +333,38 @@ box-shadow: 0 0 10px rgba(0,0,0, .65);}
 	 
 	 
          <?php
-		 //student by scholar Id
+		 //student by Class/Section (Multiple Class Select)
 	     if((!empty($_GET['divid'])) && ($_GET['divid']==4))
 		 {
 	     ?>
-         <div style="border: solid #000 0px; width:500; margin-left:30px; border-radius:5px; margin-top:7px;">
-         <table style="margin:30px 0px 0px 70px; font-size:14px; width:300px">
+         <div style="border: solid #000 0px; width:750px; margin-left:30px; border-radius:5px; margin-top:7px;">
+         <table style="margin:20px 0px 0px 40px; font-size:14px; width:680px">
          <tr>
-         <td>Class<span class="textfieldRequiredMsg"></span></td>
+         <td style="vertical-align:top; padding-top:8px; width:70px;">Class(es)<span class="textfieldRequiredMsg"></span></td>
          <?php
-         $class=mysqli_query($con,"select distinct(class) from class where school='".$_SESSION['uid']."'");
+         $class=mysqli_query($con,"select distinct(class) from class where school='".$_SESSION['uid']."' order by class Asc");
 		 ?>
-         <td><select name="class" class="select" style="width:150px" onChange="showSection(this.value)">
-         <option value="-1">Select class</option>
-         <?php
-		 while($rclass=mysqli_fetch_array($class))
-		 {
-		 ?>
-         <option value="<?php echo $rclass['class']; ?>"  ><?php echo $rclass['class']; ?></option>
-         <?php
-		 }
-		 ?>
-         </select>
+         <td style="vertical-align:top;">
+             <div style="width:210px; max-height:130px; overflow-y:auto; border:solid 3px #c9c9c9; padding:6px; background:#fff; border-radius:4px;">
+                 <label style="display:block; font-weight:bold; border-bottom:1px solid #ddd; padding-bottom:4px; margin-bottom:4px; cursor:pointer;">
+                     <input type="checkbox" id="selectAllClasses4" onclick="toggleMultiClassCheckboxes('classes[]', this.checked)"> Select All
+                 </label>
+                 <?php
+                 while($rclass=mysqli_fetch_array($class))
+                 {
+                     $cVal = $rclass['class'];
+                     $isChk = in_array($cVal, $selected_classes, true) ? 'checked' : '';
+                 ?>
+                 <label style="display:block; margin:2px 0; cursor:pointer; font-size:13px;">
+                     <input type="checkbox" name="classes[]" value="<?php echo htmlspecialchars($cVal); ?>" <?php echo $isChk; ?> />
+                     <?php echo htmlspecialchars($cVal); ?>
+                 </label>
+                 <?php
+                 }
+                 ?>
+             </div>
          </td>
-		 <td>
+		 <td style="vertical-align:top; padding-left:15px;">
 	<?php
 	 $exam="";
 	$res_exam=mysqli_query($con,"select * from examination where school='".$_SESSION["uid"]."' and examination_session='".$_SESSION['session']."'")or die(mysqli_error());
@@ -333,8 +375,9 @@ box-shadow: 0 0 10px rgba(0,0,0, .65);}
     <?php
      while($row_exam=mysqli_fetch_array($res_exam))
 	{
+	    $exSel = ($selected_exam === $row_exam['examination_name']) ? 'selected' : '';
 	?>	
-	<option value="<?php echo $row_exam['examination_name']; ?>"><?php echo $row_exam["examination_name"]; ?></option>
+	<option value="<?php echo htmlspecialchars($row_exam['examination_name']); ?>" <?php echo $exSel; ?>><?php echo htmlspecialchars($row_exam["examination_name"]); ?></option>
 	<?php
     }
 	?>
@@ -342,7 +385,7 @@ box-shadow: 0 0 10px rgba(0,0,0, .65);}
    </select>
 		 </td>
 		 <!-- <td><div id="txtHint1"></div></td>-->
-         <td><input type="submit" name="search4" value="Submit" style="width:80px"></td>   
+         <td style="vertical-align:top; padding-left:10px;"><input type="submit" name="search4" value="Submit" style="width:80px"></td>   
 		 </tr>
          </table>
 		<br>
@@ -352,31 +395,39 @@ box-shadow: 0 0 10px rgba(0,0,0, .65);}
 		 ?>
 		 
 		 <?php
-		 //student by scholar Id
+		 //student by Class (Higher - Multiple Class Select)
 	     if((!empty($_GET['divid'])) && ($_GET['divid']==5))
 		 {
 	     ?>
-         <div style="border: solid #000 0px; width:500; margin-left:30px; border-radius:5px; margin-top:7px;">
-         <table style="margin:30px 0px 0px 70px; font-size:14px; width:300px">
+         <div style="border: solid #000 0px; width:750px; margin-left:30px; border-radius:5px; margin-top:7px;">
+         <table style="margin:20px 0px 0px 40px; font-size:14px; width:680px">
          <tr>
-         <td>Class<span class="textfieldRequiredMsg"></span></td>
+         <td style="vertical-align:top; padding-top:8px; width:70px;">Class(es)<span class="textfieldRequiredMsg"></span></td>
          <?php
-         $class=mysqli_query($con,"select distinct(class) from cla where school='".$_SESSION['uid']."'");
+         $class=mysqli_query($con,"select distinct(class) from cla where school='".$_SESSION['uid']."' order by class Asc");
 		 ?>
-         <td><select name="classs" class="select" style="width:150px" onChange="showSection(this.value)">
-         <option value="-1">Select class</option>
-         <?php
-		 while($rclass=mysqli_fetch_array($class))
-		 {
-		 ?>
-         <option value="<?php echo $rclass['class']; ?>"  ><?php echo $rclass['class']; ?></option>
-         <?php
-		 }
-		 ?>
-         </select>
+         <td style="vertical-align:top;">
+             <div style="width:210px; max-height:130px; overflow-y:auto; border:solid 3px #c9c9c9; padding:6px; background:#fff; border-radius:4px;">
+                 <label style="display:block; font-weight:bold; border-bottom:1px solid #ddd; padding-bottom:4px; margin-bottom:4px; cursor:pointer;">
+                     <input type="checkbox" id="selectAllClasses5" onclick="toggleMultiClassCheckboxes('classs_multi[]', this.checked)"> Select All
+                 </label>
+                 <?php
+                 while($rclass=mysqli_fetch_array($class))
+                 {
+                     $cVal = $rclass['class'];
+                     $isChk = in_array($cVal, $selected_classs, true) ? 'checked' : '';
+                 ?>
+                 <label style="display:block; margin:2px 0; cursor:pointer; font-size:13px;">
+                     <input type="checkbox" name="classs_multi[]" value="<?php echo htmlspecialchars($cVal); ?>" <?php echo $isChk; ?> />
+                     <?php echo htmlspecialchars($cVal); ?>
+                 </label>
+                 <?php
+                 }
+                 ?>
+             </div>
          </td>
 		 
-		 <td>
+		 <td style="vertical-align:top; padding-left:15px;">
 		<?php
 	 $exam="";
 	$res_exam=mysqli_query($con,"select * from examination where school='".$_SESSION["uid"]."' and examination_session='".$_SESSION['session']."'")or die(mysqli_error());
@@ -387,8 +438,9 @@ box-shadow: 0 0 10px rgba(0,0,0, .65);}
     <?php
      while($row_exam=mysqli_fetch_array($res_exam))
 	{
+	    $exSel = ($selected_exam === $row_exam['examination_name']) ? 'selected' : '';
 	?>	
-	<option value="<?php echo $row_exam['examination_name']; ?>"><?php echo $row_exam["examination_name"]; ?></option>
+	<option value="<?php echo htmlspecialchars($row_exam['examination_name']); ?>" <?php echo $exSel; ?>><?php echo htmlspecialchars($row_exam["examination_name"]); ?></option>
 	<?php
     }
 	?>
@@ -398,7 +450,7 @@ box-shadow: 0 0 10px rgba(0,0,0, .65);}
 		 </td>
 		 
 		 <!-- <td><div id="txtHint1"></div></td>-->
-         <td><input type="submit" name="search5" value="Submit" style="width:80px"></td>   
+         <td style="vertical-align:top; padding-left:10px;"><input type="submit" name="search5" value="Submit" style="width:80px"></td>   
 		 </tr>
          </table>
 		<br>
@@ -411,31 +463,32 @@ box-shadow: 0 0 10px rgba(0,0,0, .65);}
 		 
 		 
 	 <?php
-	 if(isset($_POST['class']))
+	 if(!empty($selected_classes))
 	 {
+	     $clsQueryVal = urlencode(implode(',', $selected_classes));
+	     $sesQueryVal = urlencode((string)($_SESSION['session'] ?? ''));
+	     $examQueryVal = urlencode($selected_exam);
 	 ?>	 
-	 <a  href="javascript:void(0)" style="color:#FF0000" onClick="return popitup('https://smarterponline.com/shining/school/id_cards.php?student_class=<?php echo $_POST['class']."&ses=".$_SESSION['session'];  ?>')">     <input type="button" value="Print ID Card" style="width:125px; position:absolute"></a>
+	 <a href="javascript:void(0)" style="color:#FF0000" onClick="return popitup('id_cards.php?student_class=<?php echo $clsQueryVal."&ses=".$sesQueryVal; ?>')"><input type="button" value="Print ID Card" style="width:125px; position:absolute"></a>
 	
-	
-	 <a  href="javascript:void(0)" style="color:#FF0000" onClick="return popitup('https://smarterponline.com/shining/school/admitcard.php?student_class=<?php echo $_POST['class']."&ses=".$_SESSION['session']."&exam=".$_POST['exam'];  ?>')">     <input type="button" value="Print Admit Card" style="width:150px; margin-left:350px; position:absolute"></a>
+	 <a href="javascript:void(0)" style="color:#FF0000" onClick="return popitup('admitcard.php?student_class=<?php echo $clsQueryVal."&ses=".$sesQueryVal."&exam=".$examQueryVal; ?>')"><input type="button" value="Print Admit Card" style="width:150px; margin-left:350px; position:absolute"></a>
+
+	 <a href="javascript:void(0)" style="color:#FF0000" onClick="return popitup('buscard.php?student_class=<?php echo $clsQueryVal."&ses=".$sesQueryVal; ?>')"><input type="button" value="Print Bus Cards" style="width:150px; margin-left:550px; position:absolute"></a>
 	
 	 <?php } ?>
 	
 	 <?php
-	 if(isset($_POST['classs']))
+	 if(!empty($selected_classs))
 	 {
+	     $clssQueryVal = urlencode(implode(',', $selected_classs));
+	     $sesQueryVal = urlencode((string)($_SESSION['session'] ?? ''));
+	     $examQueryVal = urlencode($selected_exam);
 	 ?>	 
-	 <a  href="javascript:void(0)" style="color:#FF0000" onClick="return popitup('https://smarterponline.com/shining/school/id_cards.php?class=<?php echo $_POST['classs']."&ses=".$_SESSION['session'];  ?>')">     <input type="button" value="Print ID Cards " style="width:125px; position:absolute"></a>
+	 <a href="javascript:void(0)" style="color:#FF0000" onClick="return popitup('id_cards.php?class=<?php echo $clssQueryVal."&ses=".$sesQueryVal; ?>')"><input type="button" value="Print ID Cards" style="width:125px; position:absolute"></a>
 	
-	
-	 <a  href="javascript:void(0)" style="color:#FF0000" onClick="return popitup('https://smarterponline.com/shining/school/admitcard.php?class=<?php echo $_POST['classs']."&ses=".$_SESSION['session']."&exam=".$_POST['exam'];  ?>')">     <input type="button" value="Print Admit Cards " style="width:150px; margin-left:350px; position:absolute"></a>
+	 <a href="javascript:void(0)" style="color:#FF0000" onClick="return popitup('admitcard.php?class=<?php echo $clssQueryVal."&ses=".$sesQueryVal."&exam=".$examQueryVal; ?>')"><input type="button" value="Print Admit Cards" style="width:150px; margin-left:350px; position:absolute"></a>
 	
     <?php } ?>
-	 
-	
-	 
-	 
-	  <a  href="javascript:void(0)" style="color:#FF0000" onClick="return popitup('https://smarterponline.com/shining/school/buscard.php?student_class=<?php echo $_POST['class']."&ses=".$_SESSION['session'];  ?>')">     <input type="button" value="Print Bus Cards " style="width:150px; margin-left:550px; position:absolute"></a>
 	 
 		<div class="table" style="border:#006633 30px solid; height:480px; width:1087px;overflow:scroll">
         <table width="100%" border="0" cellspacing="0" cellpadding="0">
@@ -465,16 +518,16 @@ box-shadow: 0 0 10px rgba(0,0,0, .65);}
         <td><?php echo $i; ?></td>
 	    <td><?php echo $studrow['student_scholar'];?></td>
      
-	    <td><?php echo ucwords($studrow['student_name']);?></td>
-	    <td><?php echo ucwords($studrow['student_fname']);?></td>
-	    <td><?php echo ucwords($studrow['m_name']);?></td>
-        <td><?php echo $studrow['student_class'];?></td>
-		<td><?php echo $studrow['student_address'];?></td>
-        <td><?php echo $studrow['student_contactno'];?></td> 
+	    <td><?php echo ucwords((string)($studrow['student_name'] ?? ''));?></td>
+	    <td><?php echo ucwords((string)($studrow['student_fname'] ?? ''));?></td>
+	    <td><?php echo ucwords((string)($studrow['m_name'] ?? ''));?></td>
+        <td><?php echo htmlspecialchars((string)($studrow['student_class'] ?? ''));?></td>
+		<td><?php echo htmlspecialchars((string)($studrow['student_address'] ?? ''));?></td>
+        <td><?php echo htmlspecialchars((string)($studrow['student_contactno'] ?? ''));?></td> 
 	    
 		
 	    <td>
-	<a href="javascript:void(0)" style="color:#FF0000" onClick="return popitup('https://smarterponline.com/shining/school/printa.php?id=<?php echo $studrow['id']."&exam=".$_POST['exam']; ?>')">
+	<a href="javascript:void(0)" style="color:#FF0000" onClick="return popitup('printa.php?id=<?php echo (int)$studrow['id']."&exam=".urlencode($selected_exam); ?>')">
    Print
     </a>
 		
@@ -518,25 +571,58 @@ if(isset($_POST['search4']))
 </div>
 
 <script>
-     document.getElementById('selectAll').addEventListener('change', function () {
-        const checkboxes = document.querySelectorAll('input[name="ids[]"]');
-        checkboxes.forEach(cb => cb.checked = this.checked);
-      });
+     function toggleMultiClassCheckboxes(name, checked) {
+        const cbs = document.querySelectorAll('input[name="' + name + '"]');
+        cbs.forEach(cb => cb.checked = checked);
+     }
+
+     function validate() {
+        const grp4 = document.querySelectorAll('input[name="classes[]"]');
+        if (grp4.length > 0) {
+            const any4 = Array.from(grp4).some(cb => cb.checked);
+            if (!any4) {
+                alert("Please select at least one Class");
+                return false;
+            }
+            return true;
+        }
+        const grp5 = document.querySelectorAll('input[name="classs_multi[]"]');
+        if (grp5.length > 0) {
+            const any5 = Array.from(grp5).some(cb => cb.checked);
+            if (!any5) {
+                alert("Please select at least one Class");
+                return false;
+            }
+            return true;
+        }
+        return true;
+     }
+
+     const selectAllEl = document.getElementById('selectAll');
+     if (selectAllEl) {
+         selectAllEl.addEventListener('change', function () {
+            const checkboxes = document.querySelectorAll('input[name="ids[]"]');
+            checkboxes.forEach(cb => cb.checked = this.checked);
+         });
+     }
   
-     document.getElementById('printcheckbox').addEventListener('click', function () {
-          const checkboxes = document.querySelectorAll('input[name="ids[]"]:checked');
-          if (checkboxes.length === 0) {
-            alert('Please select at least one student.');
-            return;
-          }
-        
-          // Submit the form normally for ID Cards
+     const printCheckboxBtn = document.getElementById('printcheckbox');
+     if (printCheckboxBtn) {
+         printCheckboxBtn.addEventListener('click', function () {
+              const checkboxes = document.querySelectorAll('input[name="ids[]"]:checked');
+              if (checkboxes.length === 0) {
+                alert('Please select at least one student.');
+                return;
+              }
+            
+              // Submit the form normally for ID Cards
               let ids = [];
               checkboxes.forEach(cb => ids.push(cb.value));
-              const ses = '<?php echo $_SESSION["session"]; ?>';
+              const ses = '<?php echo urlencode((string)($_SESSION["session"] ?? "")); ?>';
             
-              const url = `https://smarterponline.com/shining/school/selected_id_cards.php?ses=${ses}&ids=${ids.join(",")}`;
+              const url = `selected_id_cards.php?ses=${ses}&ids=${ids.join(",")}`;
               popitup(url);
-        });
+         });
+     }
 </script>
 	

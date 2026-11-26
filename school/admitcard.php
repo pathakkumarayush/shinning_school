@@ -6,123 +6,138 @@ require_once("../db.php");
 .tab tr{ line-height:25px;}
 </style>    
 <?php
-if($_GET['student_class']=='VI A')
+$reqStudentClass = (string)($_GET['student_class'] ?? '');
+$i = 0;
+if($reqStudentClass=='VI A')
 {
 $i=6001;
 }
-if($_GET['student_class']=='VI B')
+if($reqStudentClass=='VI B')
 {
 $i=6030;
 }
-if($_GET['student_class']=='VII A')
+if($reqStudentClass=='VII A')
 {
 $i=7001;
 }
-if($_GET['student_class']=='VII B')
+if($reqStudentClass=='VII B')
 {
 $i=7045;
 }
-if($_GET['student_class']=='VIII A')
+if($reqStudentClass=='VIII A')
 {
 $i=8001;
 }
-if($_GET['student_class']=='VIII B')
+if($reqStudentClass=='VIII B')
 {
 $i=8028;
 }
-if($_GET['student_class']=='VIII C')
+if($reqStudentClass=='VIII C')
 {
 $i=8054;
 }
-if($_GET['student_class']=='IX A')
+if($reqStudentClass=='IX A')
 {
 $i=9001;
 }
-if($_GET['student_class']=='IX B')
+if($reqStudentClass=='IX B')
 {
 $i=9038;
 }
-if($_GET['student_class']=='IX C')
+if($reqStudentClass=='IX C')
 {
 $i=9068;
 }
-if($_GET['student_class']=='X A')
+if($reqStudentClass=='X A')
 {
 $i=10001;
 }
-if($_GET['student_class']=='X B')
+if($reqStudentClass=='X B')
 {
 $i=10057;
 }
-if($_GET['student_class']=='X C')
+if($reqStudentClass=='X C')
 {
 $i=10104;
 }
-if($_GET['student_class']=='XI Com.')
+if($reqStudentClass=='XI Com.')
 {
 $i=11001;
 }
-if($_GET['student_class']=='XI Maths')
+if($reqStudentClass=='XI Maths')
 {
 $i=11067;
 }
-if($_GET['student_class']=='XI Bio')
+if($reqStudentClass=='XI Bio')
 {
 $i=11105;
 }
-if($_GET['student_class']=='XI Math Bio')
+if($reqStudentClass=='XI Math Bio')
 {
 $i=11138;
 }
 
-if($_GET['student_class']=='XII Com.')
+if($reqStudentClass=='XII Com.')
 {
 $i=12001;
 }
-if($_GET['student_class']=='XII Math')
+if($reqStudentClass=='XII Math')
 {
 $i=12055;
 }
-if($_GET['student_class']=='XII Bio')
+if($reqStudentClass=='XII Bio')
 {
 $i=12079;
 }
-if($_GET['student_class']=='XII Math Bio')
+if($reqStudentClass=='XII Math Bio')
 {
 $i=12138;
 }
 ?>
 
 <?php
-if(isset($_GET['student_class']))
+$search = null;
+$sesEsc = mysqli_real_escape_string($con, (string)($_GET['ses'] ?? ($_SESSION['session'] ?? '')));
+if(isset($_GET['student_class']) && trim((string)$_GET['student_class']) !== '')
 {
-$search=mysqli_query($con,"select * from student where student_class='".$_GET['student_class']."' and student_session='".$_GET['ses']."' and status='0' order by student_name Asc");
+$rawClasses = array_filter(array_map('trim', explode(',', (string)$_GET['student_class'])));
+$escaped = array_map(function($c) use ($con) { return "'" . mysqli_real_escape_string($con, $c) . "'"; }, $rawClasses);
+if (!empty($escaped)) {
+    $inList = implode(',', $escaped);
+    $search=mysqli_query($con,"select * from student where student_class IN ($inList) and student_session='$sesEsc' and status='0' order by student_class Asc, student_name Asc");
 }
-if(isset($_GET['class']))
+}
+if(isset($_GET['class']) && trim((string)$_GET['class']) !== '')
 {
-$search=mysqli_query($con,"select * from student where class='".$_GET['class']."' and student_session='".$_GET['ses']."' and status='0' and school_type='Higher' order by student_class,student_name Asc");
+$rawClasses = array_filter(array_map('trim', explode(',', (string)$_GET['class'])));
+$escaped = array_map(function($c) use ($con) { return "'" . mysqli_real_escape_string($con, $c) . "'"; }, $rawClasses);
+if (!empty($escaped)) {
+    $inList = implode(',', $escaped);
+    $search=mysqli_query($con,"select * from student where class IN ($inList) and student_session='$sesEsc' and status='0' and school_type='Higher' order by student_class,student_name Asc");
+}
 }
 ?>	 
 
 	  <?php
+	  if ($search) {
 	  while($rowstud=mysqli_fetch_array($search))
 	  {
 	   
 	    $sid = $rowstud['student_id'];
-	    $rno=mysqli_query($con,"select * from roll_no where sid='$sid' and ses='".$_GET['ses']."'");
+	    $rno=mysqli_query($con,"select * from roll_no where sid='$sid' and ses='$sesEsc'");
 		$rowno=mysqli_fetch_array($rno);
 	  ?>	
       <div style="width:95%; height:300px; float:left; margin-top:30px; margin-left:10px; border:1px #000 solid; border-radius:10px;">
 	  <div style="width:100%; height:90px; border-bottom:2px #000 solid;">
       <center><span style="font-size:32px;"><u>Shining Public Higher Secondary School, Raisen</u> </span></center>
-	  <center><span style="font-size:22px;"><?php echo $_GET['exam']; ?> <?php echo $_GET['ses']; ?></span></center>
+	  <center><span style="font-size:22px;"><?php echo htmlspecialchars((string)($_GET['exam'] ?? '')); ?> <?php echo htmlspecialchars((string)($_GET['ses'] ?? '')); ?></span></center>
 	  <center><span style="font-size:22px;">Admit Card</span></center>
 	  </div>
 	 
 	 
 	  <div style="width:100%; height:120px; margin-top:3px;">
 	  <table border="0" cellpadding="0" cellspacing="0" style="width:100%; font-size:18px; font-weight:bold; margin-left:8px;" class="tab"> 
-	  <tr><td style="width:80px;">Name </td><td>: <?php echo $rowstud["student_name"]; ?></td><td style="width:70px;">Roll No</td><td>: <?php echo $rowno['rno'];?></td></tr>
+	  <tr><td style="width:80px;">Name </td><td>: <?php echo $rowstud["student_name"]; ?></td><td style="width:70px;">Roll No</td><td>: <?php echo htmlspecialchars((string)($rowno['rno'] ?? ''));?></td></tr>
 	  <tr><td>Father </td><td colspan="3">: Mr. <?php echo $rowstud["student_fname"]; ?></td></tr>
 	  <tr><td>Class/Sec. </td><td colspan="3">: <?php echo $rowstud["student_class"]; ?></td></tr>
 	
@@ -142,6 +157,7 @@ $search=mysqli_query($con,"select * from student where class='".$_GET['class']."
 	  </div>
       <?php
       $i++;
+	  }
 	  }
       ?>
      

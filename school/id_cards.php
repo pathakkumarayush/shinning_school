@@ -8,22 +8,30 @@
 <body>
 
 <?php
-if(isset($_GET['student_class']))
-{
-$search=mysqli_query($con,"select * from student where student_class='".$_GET['student_class']."' and student_session='".$_GET['ses']."' and status='0' order by student_name Asc");
+$search = null;
+$sesEsc = mysqli_real_escape_string($con, (string)($_GET['ses'] ?? ($_SESSION['session'] ?? '')));
+if (isset($_GET['student_class']) && trim((string)$_GET['student_class']) !== '') {
+    $rawClasses = array_filter(array_map('trim', explode(',', (string)$_GET['student_class'])));
+    $escaped = array_map(function($c) use ($con) { return "'" . mysqli_real_escape_string($con, $c) . "'"; }, $rawClasses);
+    if (!empty($escaped)) {
+        $inList = implode(',', $escaped);
+        $search = mysqli_query($con, "select * from student where student_class IN ($inList) and student_session='$sesEsc' and status='0' order by student_class Asc, student_name Asc");
+    }
+}
+if (isset($_GET['class']) && trim((string)$_GET['class']) !== '') {
+    $rawClasses = array_filter(array_map('trim', explode(',', (string)$_GET['class'])));
+    $escaped = array_map(function($c) use ($con) { return "'" . mysqli_real_escape_string($con, $c) . "'"; }, $rawClasses);
+    if (!empty($escaped)) {
+        $inList = implode(',', $escaped);
+        $search = mysqli_query($con, "select * from student where class IN ($inList) and student_session='$sesEsc' and status='0' and school_type='Higher' order by student_class,student_name Asc");
+    }
 }
 ?>
-<?php
-if(isset($_GET['class']))
-{
-$search=mysqli_query($con,"select * from student where class='".$_GET['class']."' and student_session='".$_GET['ses']."' and status='0' and school_type='Higher' order by student_class,student_name Asc");
-}
-?>
-	 
 
 
 
 <?php
+if ($search) {
 while($rowstud=mysqli_fetch_array($search))
 {
 ?>
@@ -74,6 +82,7 @@ while($rowstud=mysqli_fetch_array($search))
 	  </div>
 </div>
 <?php
+}
 }
 ?>
 </body>
