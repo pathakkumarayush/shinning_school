@@ -67,10 +67,16 @@ if (empty($error) && ($_SERVER['REQUEST_METHOD'] === 'POST') && (isset($_POST['a
     $uploadedFile = null;
     try {
         if ($term === '') {
-            throw new InvalidArgumentException('Please select a Term.');
+            throw new InvalidArgumentException('Term Name is required.');
+        }
+        if (strlen($term) > 100) {
+            throw new InvalidArgumentException('Term Name cannot exceed 100 characters.');
         }
         if ($className === '') {
-            throw new InvalidArgumentException('Please select a Class.');
+            throw new InvalidArgumentException('Class Name is required.');
+        }
+        if (strlen($className) > 100) {
+            throw new InvalidArgumentException('Class Name cannot exceed 100 characters.');
         }
         if ($sessionVal === '') {
             throw new InvalidArgumentException('Please select a Session.');
@@ -178,50 +184,6 @@ if (empty($error) && ($_SERVER['REQUEST_METHOD'] === 'POST') && (isset($_POST['a
     }
 }
 
-// Fetch Terms from examinationa
-$termsList = [];
-$termStmt = mysqli_prepare($con, 'SELECT DISTINCT examination_name FROM examinationa WHERE school = ? AND examination_session = ? ORDER BY examination_id ASC');
-if ($termStmt) {
-    mysqli_stmt_bind_param($termStmt, 'ss', $school, $currentSession);
-    mysqli_stmt_execute($termStmt);
-    $termRes = mysqli_stmt_get_result($termStmt);
-    while ($tr = mysqli_fetch_assoc($termRes)) {
-        if (!empty($tr['examination_name'])) {
-            $termsList[] = $tr['examination_name'];
-        }
-    }
-    mysqli_stmt_close($termStmt);
-}
-if (empty($termsList)) {
-    $termFallback = mysqli_prepare($con, 'SELECT DISTINCT examination_name FROM examinationa WHERE school = ? ORDER BY examination_name ASC');
-    if ($termFallback) {
-        mysqli_stmt_bind_param($termFallback, 's', $school);
-        mysqli_stmt_execute($termFallback);
-        $tfRes = mysqli_stmt_get_result($termFallback);
-        while ($tr = mysqli_fetch_assoc($tfRes)) {
-            if (!empty($tr['examination_name'])) {
-                $termsList[] = $tr['examination_name'];
-            }
-        }
-        mysqli_stmt_close($termFallback);
-    }
-}
-
-// Fetch Classes
-$classList = [];
-$clsStmt = mysqli_prepare($con, 'SELECT DISTINCT class FROM class WHERE school = ? ORDER BY class ASC');
-if ($clsStmt) {
-    mysqli_stmt_bind_param($clsStmt, 's', $school);
-    mysqli_stmt_execute($clsStmt);
-    $clsRes = mysqli_stmt_get_result($clsStmt);
-    while ($cr = mysqli_fetch_assoc($clsRes)) {
-        if (!empty($cr['class'])) {
-            $classList[] = $cr['class'];
-        }
-    }
-    mysqli_stmt_close($clsStmt);
-}
-
 // Fetch Session options
 $sessionOptions = [];
 for ($y = 2020; $y <= 2030; $y++) {
@@ -255,13 +217,13 @@ exam_upload_render_legacy_styles();
 <script type="text/javascript">
 function validateUploadPaperForm() {
     var form = document.uploadPaperForm;
-    if (!form.term.value) {
-        alert("Please select Term.");
+    if (!form.term.value.trim()) {
+        alert("Please enter Term Name.");
         form.term.focus();
         return false;
     }
-    if (!form.class_name.value) {
-        alert("Please select Class.");
+    if (!form.class_name.value.trim()) {
+        alert("Please enter Class Name.");
         form.class_name.focus();
         return false;
     }
@@ -327,33 +289,13 @@ function confirmPaperDelete() {
         <tr>
             <td>Term :<label style="color:#FF0000">*</label></td>
             <td>
-                <select name="term" class="select" style="width:255px;" required>
-                    <option value="">Select Term</option>
-                    <?php foreach ($termsList as $tName): ?>
-                        <option value="<?php echo htmlspecialchars($tName); ?>" <?php echo ($formTerm === $tName) ? 'selected' : ''; ?>>
-                            <?php echo htmlspecialchars($tName); ?>
-                        </option>
-                    <?php endforeach; ?>
-                    <?php if ($formTerm !== '' && !in_array($formTerm, $termsList, true)): ?>
-                        <option value="<?php echo htmlspecialchars($formTerm); ?>" selected><?php echo htmlspecialchars($formTerm); ?></option>
-                    <?php endif; ?>
-                </select>
+                <input type="text" name="term" value="<?php echo htmlspecialchars($formTerm); ?>" placeholder="Enter Term Name (e.g. TERM1)" maxlength="100" style="width:240px;" required />
             </td>
         </tr>
         <tr>
             <td>Class :<label style="color:#FF0000">*</label></td>
             <td>
-                <select name="class_name" class="select" style="width:255px;" required>
-                    <option value="">Select Class</option>
-                    <?php foreach ($classList as $cName): ?>
-                        <option value="<?php echo htmlspecialchars($cName); ?>" <?php echo ($formClass === $cName) ? 'selected' : ''; ?>>
-                            <?php echo htmlspecialchars($cName); ?>
-                        </option>
-                    <?php endforeach; ?>
-                    <?php if ($formClass !== '' && !in_array($formClass, $classList, true)): ?>
-                        <option value="<?php echo htmlspecialchars($formClass); ?>" selected><?php echo htmlspecialchars($formClass); ?></option>
-                    <?php endif; ?>
-                </select>
+                <input type="text" name="class_name" value="<?php echo htmlspecialchars($formClass); ?>" placeholder="Enter Class Name (e.g. X A)" maxlength="100" style="width:240px;" required />
             </td>
         </tr>
         <tr>
